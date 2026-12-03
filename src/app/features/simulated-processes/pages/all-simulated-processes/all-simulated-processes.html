@@ -1,0 +1,32 @@
+@if (allSimulatedProcessRxResource.hasValue()) {
+  <section class="flex flex-col gap-6 p-2">
+    <process-header />
+
+    <!-- SUMMARY CARDS -->
+    <process-summary-cards [simulatedProcess]="allProcesses()" />
+
+    <!-- PROCESS TABLE -->
+    <div class="overflow-hidden rounded-2xl border border-base-300/70 bg-base-100 shadow-sm">
+      <!-- TABLE HEADER -->
+      <process-table-header
+        (searchByPID)="onSearchByPID($event)"
+        (filterByState)="onFilterByState($event)"
+      />
+
+      <!-- SEARCH LOADING -->
+      @if (processByPIDRxResource.isLoading()) {
+        <div class="flex justify-center p-6">
+          <span class="loading loading-spinner loading-md"></span>
+        </div>
+      } @else {
+        <!-- PROCESS TABLE -->
+        <process-table [simulatedProcess]="displayedProcesses()" />
+
+        <!-- EMPTY RESULT -->
+        @if (displayedProcesses().length === 0) {
+          <div class="p-8 text-center text-sm text-base-content/50">No processes found.</div>
+        }
+      }
+    </div>
+  </section>
+}

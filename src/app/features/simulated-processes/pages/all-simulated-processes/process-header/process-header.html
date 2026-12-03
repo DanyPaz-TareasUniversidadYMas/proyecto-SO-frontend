@@ -1,0 +1,26 @@
+<!-- HEADER -->
+<div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+  <div>
+    <div class="flex items-center gap-2">
+      <h1 class="text-2xl font-bold tracking-tight text-base-content">All Processes</h1>
+      <span class="badge badge-primary badge-outline">Simulation</span>
+    </div>
+    <p class="mt-1 text-sm text-base-content/60">
+      Monitor and manage all simulated processes in the system.
+    </p>
+  </div>
+
+  <button type="button" class="btn btn-primary gap-2 rounded-xl" (click)="navigationService.goToCreateSimulatedProcess()">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      class="h-5 w-5"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+      stroke-width="2"
+    >
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+    </svg>
+    New Process
+  </button>
+</div>

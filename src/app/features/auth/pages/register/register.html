@@ -1,0 +1,270 @@
+<div class="absolute top-0 left-0 z-50 w-full">
+  @if (showMessage() && registerSuccessful()) {
+    <success-message
+      [messageTitle]="'Registration Successful!'"
+      [messageContent]="'Your account has been created successfully. Welcome to Sentinel OS!'"
+    />
+  } @else if (showMessage() && !registerSuccessful()) {
+    <error-message [messageTitle]="'Registration Failed!'" [messageContent]="errorMessage()" />
+  }
+</div>
+
+@if (registerRxResource.isLoading()) {
+  <is-loading />
+}
+
+<div
+  class="relative flex min-h-screen items-center justify-center overflow-hidden bg-base-200 px-4 py-4"
+>
+  <!-- BACKGROUND DECORATION -->
+  <div
+    class="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-primary/10 blur-3xl"
+  ></div>
+
+  <div
+    class="pointer-events-none absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-info/10 blur-3xl"
+  ></div>
+
+  <!-- REGISTER CONTAINER -->
+  <div
+    class="relative z-10 grid w-full max-w-4xl overflow-hidden rounded-3xl border border-base-300/70 bg-base-100 shadow-xl lg:grid-cols-2"
+  >
+    <left-section />
+
+    <!-- REGISTER FORM -->
+    <section class="flex flex-col justify-center p-5 sm:p-7 lg:p-8">
+      <!-- MOBILE BRAND -->
+      <div class="mb-4 flex items-center gap-3 lg:hidden">
+        <div
+          class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-content shadow-sm"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-5 w-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="1.7"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="4" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 9h8M8 12h5M8 15h8" />
+          </svg>
+        </div>
+
+        <div>
+          <h1 class="text-sm font-bold text-base-content">Sentinel OS</h1>
+          <p class="text-[8px] font-semibold uppercase tracking-widest text-base-content/40">
+            Process Management System
+          </p>
+        </div>
+      </div>
+
+      <!-- FORM HEADER -->
+      <div class="mb-4">
+        <div
+          class="mb-2 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-4 w-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m16 0v-2a4 4 0 0 0-3-3.87M14 3.13a4 4 0 0 1 0 7.75M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"
+            />
+          </svg>
+        </div>
+
+        <h2 class="text-xl font-bold tracking-tight text-base-content">Crea tu cuenta</h2>
+
+        <p class="mt-1 text-[11px] leading-4 text-base-content/45">
+          Regístrate para acceder al entorno de administración de procesos.
+        </p>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <form class="space-y-3" [formGroup]="registerForm">
+        <!-- NAME -->
+        <div>
+          <label
+            for="name"
+            class="mb-1.5 block text-[9px] font-bold uppercase tracking-wider text-base-content/50"
+          >
+            Nombre completo
+          </label>
+
+          <div class="relative">
+            <div class="absolute left-4 top-1/2 -translate-y-1/2 text-base-content/35">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="1.8"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.1a7.5 7.5 0 0 1 15 0"
+                />
+              </svg>
+            </div>
+
+            <input
+              id="name"
+              name="name"
+              type="text"
+              autocomplete="name"
+              placeholder="Ingresa tu nombre completo"
+              class="h-10 w-full rounded-xl border border-base-300 bg-base-200/30 pl-11 pr-4 text-xs text-base-content outline-none transition-all placeholder:text-base-content/30 focus:border-primary/50 focus:bg-base-100 focus:ring-4 focus:ring-primary/10"
+              formControlName="name"
+            />
+          </div>
+          @if (registerForm.get('name')?.errors && registerForm.get('name')?.touched) {
+            <span class="text-error text-xs">{{
+              getFormControlError(registerForm.get('name')!, 'name')
+            }}</span>
+          }
+        </div>
+
+        <!-- EMAIL -->
+        <div>
+          <label
+            for="email"
+            class="mb-1.5 block text-[9px] font-bold uppercase tracking-wider text-base-content/50"
+          >
+            Correo electrónico
+          </label>
+
+          <div class="relative">
+            <email-icon />
+
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              placeholder="nombre@ejemplo.com"
+              class="h-10 w-full rounded-xl border border-base-300 bg-base-200/30 pl-11 pr-4 text-xs text-base-content outline-none transition-all placeholder:text-base-content/30 focus:border-primary/50 focus:bg-base-100 focus:ring-4 focus:ring-primary/10"
+              formControlName="email"
+            />
+          </div>
+
+          @if (registerForm.get('email')?.errors && registerForm.get('email')?.touched) {
+            <span class="text-error text-xs">{{
+              getFormControlError(registerForm.get('email')!, 'email')
+            }}</span>
+          }
+        </div>
+
+        <!-- PASSWORD -->
+        <div>
+          <label
+            for="password"
+            class="mb-1.5 block text-[9px] font-bold uppercase tracking-wider text-base-content/50"
+          >
+            Contraseña
+          </label>
+
+          <div class="relative">
+            <password-icon />
+
+            <input
+              id="password"
+              name="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              autocomplete="new-password"
+              placeholder="Crea una contraseña segura"
+              class="h-10 w-full rounded-xl border border-base-300 bg-base-200/30 pl-11 pr-12 text-xs text-base-content outline-none transition-all placeholder:text-base-content/30 focus:border-primary/50 focus:bg-base-100 focus:ring-4 focus:ring-primary/10"
+              formControlName="password"
+              (keyup.enter)="register()"
+            />
+
+            <show-password-button (emitShowPassword)="showPassword.set($event)" />
+          </div>
+          @if (registerForm.get('password')?.errors && registerForm.get('password')?.touched) {
+            <span class="text-error text-xs">{{
+              getFormControlError(registerForm.get('password')!, 'password')
+            }}</span>
+          }
+          <!-- PASSWORD REQUIREMENTS -->
+          <div class="mt-2.5 rounded-xl border border-base-300/70 bg-base-200/30 px-3 py-2.5">
+            <p class="mb-2 text-[9px] font-bold uppercase tracking-wider text-base-content/50">
+              Requisitos de la contraseña
+            </p>
+
+            <div class="grid grid-cols-2 gap-x-2 gap-y-1.5">
+              <div class="flex items-center gap-1.5 text-[9px] text-base-content/45">
+                Mínimo 8 caracteres
+              </div>
+
+              <div class="flex items-center gap-1.5 text-[9px] text-base-content/45">
+                Una mayúscula
+              </div>
+
+              <div class="flex items-center gap-1.5 text-[9px] text-base-content/45">
+                Una minúscula
+              </div>
+
+              <div class="flex items-center gap-1.5 text-[9px] text-base-content/45">Un número</div>
+
+              <div class="col-span-2 flex items-center gap-1.5 text-[9px] text-base-content/45">
+                Un carácter especial (!@#$%...)
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- REGISTER BUTTON -->
+        <button
+          type="button"
+          class="group flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-primary text-[10px] font-bold uppercase tracking-wider text-primary-content shadow-md shadow-primary/15 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/20 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
+          [disabled]="registerButtonPressed()"
+          (click)="register()"
+        >
+          Crear cuenta
+
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
+          </svg>
+        </button>
+      </form>
+
+      <!-- LOGIN REDIRECT -->
+      <div class="mt-3 text-center">
+        <p class="text-[10px] text-base-content/55">
+          ¿Ya tienes una cuenta?
+          <button
+            class="font-semibold text-primary transition-colors hover:text-primary/70 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
+            [disabled]="registerButtonPressed()"
+            (click)="navigationService.goToLogin()"
+          >
+            Inicia sesión
+          </button>
+        </p>
+      </div>
+
+      <!-- FOOTER -->
+      <div class="mt-4 border-t border-base-300/60 pt-3">
+        <p
+          class="text-center text-[8px] font-medium uppercase tracking-widest text-base-content/25"
+        >
+          Sentinel OS · Sistema de gestión de procesos
+        </p>
+      </div>
+    </section>
+  </div>
+</div>

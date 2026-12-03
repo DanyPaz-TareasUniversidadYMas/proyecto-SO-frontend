@@ -1,0 +1,351 @@
+<!-- NOTIFICATION -->
+@if (notification(); as alert) {
+  <div
+    class="alert mb-4 flex items-center justify-between"
+    [class.alert-success]="alert.type === 'success'"
+    [class.alert-error]="alert.type === 'error'"
+    role="alert"
+  >
+    <div class="flex items-center gap-2">
+      @if (alert.type === 'success') {
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-6 w-6 shrink-0"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" />
+        </svg>
+      } @else {
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-6 w-6 shrink-0"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M12 9v4m0 4h.01M10.3 3.9 2.7 17.2A2 2 0 0 0 4.4 20h15.2a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z"
+          />
+        </svg>
+      }
+
+      <span>{{ alert.message }}</span>
+    </div>
+
+    <button
+      type="button"
+      class="btn btn-ghost btn-sm btn-square"
+      aria-label="Close notification"
+      (click)="closeNotification()"
+    >
+      ✕
+    </button>
+  </div>
+}
+
+<!-- PROCESS TABLE -->
+<div class="overflow-x-auto">
+  <table class="table table-md">
+    <thead>
+      <tr class="bg-base-200/50 text-xs uppercase tracking-wider text-base-content/50">
+        <th>Process</th>
+        <th>Priority</th>
+        <th>Burst Time</th>
+        <th>Remaining Time</th>
+        <th>State</th>
+        <th>Arrival Time</th>
+        <th>Created At</th>
+        <th>Blocked At</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      @for (process of simulatedProcess(); track process.pid; let i = $index) {
+        <tr class="transition hover:bg-base-200/40">
+          <!-- PROCESS -->
+          <td>
+            <div class="flex items-center gap-3">
+              <div
+                class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 font-bold text-primary"
+              >
+                {{ i }}
+              </div>
+
+              <div>
+                <p class="font-semibold">PID {{ process.pid }}</p>
+              </div>
+            </div>
+          </td>
+
+          <!-- PRIORITY -->
+          <td>
+            @if (editingPID() === process.pid && editingField() === 'priority') {
+              <div class="flex flex-col gap-1" [formGroup]="processSimulatedForm">
+                <div class="flex items-center gap-2">
+                  <input
+                    type="number"
+                    class="input input-bordered input-sm w-20 text-center"
+                    [class.input-error]="
+                      processSimulatedForm.controls['priority'].invalid &&
+                      processSimulatedForm.controls['priority'].touched
+                    "
+                    min="1"
+                    max="10"
+                    step="1"
+                    placeholder="1-10"
+                    formControlName="priority"
+                    (keydown.enter)="updateButton()"
+                    (keydown.escape)="cancelEdit()"
+                  />
+
+                  <!-- CONFIRM -->
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-xs btn-square text-success"
+                    title="Confirm priority"
+                    aria-label="Confirm priority"
+                    [disabled]="processSimulatedForm.controls['priority'].invalid"
+                    (click)="updateButton()"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-4 w-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" />
+                    </svg>
+                  </button>
+
+                  <!-- CANCEL -->
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-xs btn-square text-error"
+                    title="Cancel editing"
+                    aria-label="Cancel editing"
+                    (click)="cancelEdit()"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-4 w-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M6 18 18 6M6 6l12 12"
+                      />
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- PRIORITY VALIDATIONS -->
+                @if (processSimulatedForm.controls['priority'].touched) {
+                  @if (processSimulatedForm.controls['priority'].hasError('required')) {
+                    <span class="text-xs text-error">Priority is required.</span>
+                  } @else if (processSimulatedForm.controls['priority'].hasError('min')) {
+                    <span class="text-xs text-error">Minimum priority is 1.</span>
+                  } @else if (processSimulatedForm.controls['priority'].hasError('max')) {
+                    <span class="text-xs text-error">Maximum priority is 10.</span>
+                  } @else if (processSimulatedForm.controls['priority'].hasError('pattern')) {
+                    <span class="text-xs text-error">Priority must be a whole number.</span>
+                  }
+                }
+              </div>
+            } @else {
+              <div class="group flex items-center gap-2">
+                <span class="font-semibold">{{ process.priority }}</span>
+
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-xs btn-square opacity-0 transition-all group-hover:opacity-100 focus:opacity-100"
+                  title="Edit priority"
+                  aria-label="Edit priority"
+                  (click)="editPriorityButton(process)"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="h-4 w-4 text-base-content/50"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="m16 4 4 4M4 20l4-.5L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z"
+                    />
+                  </svg>
+                </button>
+              </div>
+            }
+          </td>
+
+          <!-- BURST TIME -->
+          <td>
+            <span class="text-sm">{{ process.burstTime }} ms</span>
+          </td>
+
+          <!-- REMAINING TIME -->
+          <td>
+            <div class="flex items-center gap-2">
+              <div class="flex flex-col gap-1">
+                <span class="font-medium"> {{ getRemainingTime(process.pid) }} ms </span>
+
+                <progress
+                  class="progress progress-primary w-20"
+                  [value]="getRemainingPercentage(process)"
+                  max="100"
+                ></progress>
+              </div>
+            </div>
+          </td>
+
+          <!-- STATE -->
+          <td>
+            @if (editingPID() === process.pid && editingField() === 'state') {
+              <div class="flex flex-col gap-1" [formGroup]="processSimulatedForm">
+                <div class="flex items-center gap-2">
+                  <select
+                    class="select select-bordered select-sm w-36"
+                    [class.select-error]="
+                      processSimulatedForm.controls['state'].invalid &&
+                      processSimulatedForm.controls['state'].touched
+                    "
+                    formControlName="state"
+                  >
+                    <option value="" disabled>Select state</option>
+
+                    @for (state of processStates; track state) {
+                      <option [value]="state">
+                        {{ state }}
+                      </option>
+                    }
+                  </select>
+
+                  <!-- CONFIRM -->
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-xs btn-square text-success"
+                    title="Confirm state"
+                    aria-label="Confirm state"
+                    [disabled]="processSimulatedForm.controls['state'].invalid"
+                    (click)="updateButton()"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-4 w-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" />
+                    </svg>
+                  </button>
+
+                  <!-- CANCEL -->
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-xs btn-square text-error"
+                    title="Cancel editing"
+                    aria-label="Cancel editing"
+                    (click)="cancelEdit()"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-4 w-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M6 18 18 6M6 6l12 12"
+                      />
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- STATE VALIDATIONS -->
+                @if (
+                  processSimulatedForm.controls['state'].touched &&
+                  processSimulatedForm.controls['state'].hasError('required')
+                ) {
+                  <span class="text-xs text-error">State is required.</span>
+                }
+              </div>
+            } @else {
+              <div class="group flex items-center gap-2">
+                <span
+                  class="badge badge-soft"
+                  [class.badge-neutral]="process.state === 'NEW' || process.state === 'TERMINATED'"
+                  [class.badge-warning]="process.state === 'READY'"
+                  [class.badge-success]="process.state === 'RUNNING'"
+                  [class.badge-error]="process.state === 'BLOCKED'"
+                  [class.badge-secondary]="process.state === 'SUSPICIOUS'"
+                >
+                  {{ process.state }}
+                </span>
+
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-xs btn-square opacity-0 transition-all group-hover:opacity-100 focus:opacity-100"
+                  title="Edit state"
+                  aria-label="Edit state"
+                  (click)="editStateButton(process)"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="h-4 w-4 text-base-content/50"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="m16 4 4 4M4 20l4-.5L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z"
+                    />
+                  </svg>
+                </button>
+              </div>
+            }
+          </td>
+
+          <!-- ARRIVAL TIME -->
+          <td class="text-sm">{{ process.arrivalTime }}</td>
+
+          <!-- CREATED AT -->
+          <td class="text-sm">{{ process.createdAt }}</td>
+
+          <!-- BLOCKED AT -->
+          <td>
+            <span
+              class="text-sm"
+              [class.text-base-content/40]="!process.blockedAt"
+              [class.text-error]="!!process.blockedAt"
+            >
+              {{ process.blockedAt ?? '—' }}
+            </span>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

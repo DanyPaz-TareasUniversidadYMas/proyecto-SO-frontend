@@ -1,0 +1,431 @@
+<div class="min-h-screen bg-base-100 p-6">
+  <!-- HEADER -->
+  <div class="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-center">
+    <div>
+      <div class="mb-2 flex items-center gap-2 text-sm text-base-content/50">
+        <span>SentinelOS</span>
+        <span>/</span>
+        <span>System</span>
+      </div>
+
+      <h1 class="text-3xl font-bold tracking-tight">System Processes</h1>
+
+      <p class="mt-1 text-sm text-base-content/50">Monitor and manage active Linux processes.</p>
+    </div>
+
+    <button
+      type="button"
+      class="btn btn-primary"
+      (click)="loadProcesses()"
+      [disabled]="loading() || editingPid() !== null || updating()"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="h-4 w-4"
+        [class.animate-spin]="loading()"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M4 4v5h5M20 20v-5h-5M5 9a7 7 0 0112-3l3 3M19 15a7 7 0 01-12 3l-3-3"
+        />
+      </svg>
+
+      {{ loading() ? 'Refreshing...' : 'Refresh' }}
+    </button>
+  </div>
+
+  <!-- STATISTICS -->
+  <div class="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <!-- TOTAL -->
+    <div class="card border border-base-300 bg-base-200/30">
+      <div class="card-body p-5">
+        <p class="text-sm text-base-content/50">Total processes</p>
+
+        <div class="flex items-center justify-between">
+          <h2 class="text-3xl font-bold">
+            {{ totalProcesses() }}
+          </h2>
+
+          <div class="rounded-xl bg-primary/10 p-3 text-primary">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-6 w-6"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="1.8"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RUNNING -->
+    <div class="card border border-base-300 bg-base-200/30">
+      <div class="card-body p-5">
+        <p class="text-sm text-base-content/50">Running processes</p>
+
+        <div class="flex items-center justify-between">
+          <h2 class="text-3xl font-bold">
+            {{ runningProcesses() }}
+          </h2>
+
+          <div class="rounded-xl bg-success/10 p-3 text-success">
+            <span class="block h-6 w-6 rounded-full border-4 border-current"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLEEPING -->
+    <div class="card border border-base-300 bg-base-200/30">
+      <div class="card-body p-5">
+        <p class="text-sm text-base-content/50">Sleeping processes</p>
+
+        <div class="flex items-center justify-between">
+          <h2 class="text-3xl font-bold">
+            {{ sleepingProcesses() }}
+          </h2>
+
+          <div class="rounded-xl bg-info/10 p-3 text-info">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-6 w-6"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="1.8"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILTERS -->
+  <div
+    class="mb-5 flex flex-col gap-3 rounded-2xl border border-base-300 bg-base-200/20 p-4 md:flex-row"
+  >
+    <!-- PID SEARCH -->
+    <div class="relative flex-1">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-base-content/40"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <circle cx="11" cy="11" r="7" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="m20 20-4-4" />
+      </svg>
+
+      <input
+        type="text"
+        inputmode="numeric"
+        placeholder="Search by PID..."
+        class="input input-bordered w-full pl-10"
+        [ngModel]="searchPid()"
+        (ngModelChange)="searchPid.set($event)"
+        (keyup.enter)="searchByPID()"
+      />
+    </div>
+
+    <!-- STATE FILTER -->
+    <select
+      class="select select-bordered w-full md:w-56"
+      [ngModel]="selectedState()"
+      (ngModelChange)="selectedState.set($event)"
+    >
+      <option value="ALL">All states</option>
+
+      @for (state of availableStates; track state.value) {
+        <option [value]="state.value">
+          {{ state.label }}
+        </option>
+      }
+    </select>
+
+    <!-- CLEAR FILTERS -->
+    <button type="button" class="btn btn-ghost" (click)="clearFilters()">Clear filters</button>
+  </div>
+
+  <!-- ERROR -->
+  @if (errorMessage()) {
+    <div class="alert alert-error mb-5">
+      <span>{{ errorMessage() }}</span>
+    </div>
+  }
+
+  <!-- TABLE -->
+  <div class="overflow-x-auto rounded-2xl border border-base-300 bg-base-100">
+    <table class="table table-md">
+      <!-- TABLE HEADER -->
+      <thead>
+        <tr class="bg-base-200/50 text-xs uppercase tracking-wider text-base-content/50">
+          <th>Process</th>
+          <th>PID</th>
+          <th>PPID</th>
+          <th>Priority</th>
+          <th>CPU</th>
+          <th>Memory</th>
+          <th>State</th>
+          <th>Elapsed time</th>
+          <th class="text-center">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <!-- LOADING -->
+        @if (loading() && processes().length === 0) {
+          <tr>
+            <td colspan="9" class="py-16 text-center">
+              <span class="loading loading-spinner loading-lg text-primary"></span>
+
+              <p class="mt-3 text-sm text-base-content/50">Loading system processes...</p>
+            </td>
+          </tr>
+        }
+
+        <!-- EMPTY -->
+        @else if (filteredProcesses().length === 0) {
+          <tr>
+            <td colspan="9" class="py-16 text-center">
+              <p class="font-semibold">No processes found</p>
+
+              <p class="mt-1 text-sm text-base-content/50">
+                Try changing your search or state filter.
+              </p>
+            </td>
+          </tr>
+        }
+
+        <!-- PROCESSES -->
+        @else {
+          @for (process of filteredProcesses(); track process.pid) {
+            <tr class="transition hover:bg-base-200/40">
+              <!-- NAME -->
+              <td>
+                <div class="flex items-center gap-3">
+                  <div
+                    class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 font-bold text-primary"
+                  >
+                    {{ process.name.charAt(0).toUpperCase() }}
+                  </div>
+
+                  <span class="font-semibold">
+                    {{ process.name }}
+                  </span>
+                </div>
+              </td>
+
+              <!-- PID -->
+              <td class="font-mono text-sm">
+                {{ process.pid }}
+              </td>
+
+              <!-- PPID -->
+              <td class="font-mono text-sm text-base-content/60">
+                {{ process.parentPid }}
+              </td>
+
+              <!-- PRIORITY -->
+              <td>
+                @if (editingPid() === process.pid) {
+                  <div class="flex min-w-64 flex-col gap-2">
+                    <!-- INPUT -->
+                    <div class="flex items-center gap-2">
+                      <input
+                        type="number"
+                        min="-20"
+                        max="19"
+                        step="1"
+                        class="input input-bordered input-sm w-20"
+                        [ngModel]="priorityValue()"
+                        (ngModelChange)="onPriorityChange($event)"
+                        [disabled]="updating()"
+                        (keyup.enter)="updatePriority(process.pid)"
+                      />
+
+                      <span class="text-xs text-base-content/50"> -20 to 19 </span>
+                    </div>
+
+                    <!-- VALIDATION ERROR -->
+                    @if (priorityError()) {
+                      <p class="text-xs text-error">
+                        {{ priorityError() }}
+                      </p>
+                    }
+
+                    <!-- BUTTONS -->
+                    <div class="flex items-center gap-2">
+                      <!-- UPDATE -->
+                      <button
+                        type="button"
+                        class="btn btn-success btn-xs"
+                        [disabled]="updating()"
+                        (click)="updatePriority(process.pid)"
+                      >
+                        @if (updating()) {
+                          <span class="loading loading-spinner loading-xs"></span>
+                          Saving...
+                        } @else {
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            class="h-3.5 w-3.5"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="m5 12 4 4L19 6"
+                            />
+                          </svg>
+
+                          Update
+                        }
+                      </button>
+
+                      <!-- CANCEL -->
+                      <button
+                        type="button"
+                        class="btn btn-ghost btn-xs"
+                        [disabled]="updating()"
+                        (click)="cancelEditing()"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                } @else {
+                  <!-- CURRENT PRIORITY -->
+                  <div class="group flex items-center gap-2">
+                    <span class="font-semibold">
+                      {{ process.priority ?? '—' }}
+                    </span>
+
+                    <!-- EDIT BUTTON -->
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-xs btn-square opacity-0 transition group-hover:opacity-100 focus:opacity-100"
+                      title="Edit priority"
+                      aria-label="Edit priority"
+                      [disabled]="updating() || editingPid() !== null"
+                      (click)="startEditing(process)"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="m16 4 4 4M4 20l4-.5L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                }
+              </td>
+
+              <!-- CPU -->
+              <td>
+                <div class="min-w-24">
+                  <span class="text-sm font-medium"> {{ process.cpuPercentage.toFixed(1) }}% </span>
+
+                  <progress
+                    class="progress progress-primary mt-1 w-20"
+                    [value]="process.cpuPercentage"
+                    max="100"
+                  ></progress>
+                </div>
+              </td>
+
+              <!-- MEMORY -->
+              <td>
+                <div class="min-w-24">
+                  <span class="text-sm font-medium">
+                    {{ process.memoryPercentage.toFixed(1) }}%
+                  </span>
+
+                  <p class="text-xs text-base-content/50">
+                    {{ formatMemory(process.memoryBytes) }}
+                  </p>
+                </div>
+              </td>
+
+              <!-- STATE -->
+              <td>
+                <span class="badge badge-soft" [class]="getStateClass(process.state)">
+                  {{ getStateLabel(process.state) }}
+                </span>
+              </td>
+
+              <!-- ELAPSED TIME -->
+              <td class="font-mono text-sm text-base-content/60">
+                {{ process.elapsedTime }}
+              </td>
+
+              <!-- ACTIONS -->
+              <td>
+                <div class="flex justify-center">
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-xs btn-square text-error"
+                    title="Terminate process"
+                    aria-label="Terminate process"
+                    [disabled]="deletingPid() === process.pid || editingPid() !== null"
+                    (click)="terminateProcess(process.pid)"
+                  >
+                    @if (deletingPid() === process.pid) {
+                      <span class="loading loading-spinner loading-xs"></span>
+                    } @else {
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M6 6l12 12M18 6 6 18"
+                        />
+                      </svg>
+                    }
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="mt-4 flex flex-col justify-between gap-2 text-xs text-base-content/50 sm:flex-row">
+    <span> Showing {{ filteredProcesses().length }} of {{ totalProcesses() }} processes </span>
+
+    <span> Automatic refresh every 5 seconds </span>
+  </div>
+</div>

@@ -1,0 +1,298 @@
+<div class="min-h-screen flex items-center justify-center bg-base-200/40 px-4 py-4">
+  <div class="w-full max-w-xl">
+    <!-- HEADER -->
+    <div class="mb-4 flex items-center gap-3">
+      <div
+        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-content shadow-md"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-5 w-5"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <rect x="3" y="4" width="18" height="16" rx="3" />
+          <path stroke-linecap="round" d="M7 8h3M7 12h10M7 16h6" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="m16 8 1.5 1.5L20 7" />
+        </svg>
+      </div>
+
+      <div class="flex-1">
+        <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-primary">
+          Process Management
+        </p>
+        <h1 class="text-xl font-bold tracking-tight">Create Process</h1>
+        <p class="text-xs text-base-content/50">Configure a new process for your simulation.</p>
+      </div>
+
+    </div>
+
+    <!-- NOTIFICATION -->
+    @if (notification(); as alert) {
+      <div
+        class="alert mb-3 py-2 shadow-sm"
+        [class.alert-success]="alert.type === 'success'"
+        [class.alert-error]="alert.type === 'error'"
+        role="alert"
+      >
+        @if (alert.type === 'success') {
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-5 w-5 shrink-0"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" />
+          </svg>
+        } @else {
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-5 w-5 shrink-0"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M12 9v4m0 4h.01M10.3 3.9 2.7 17.2A2 2 0 0 0 4.4 20h15.2a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z"
+            />
+          </svg>
+        }
+
+        <span class="text-xs font-medium">{{ alert.message }}</span>
+
+        <button
+          type="button"
+          class="btn btn-ghost btn-xs"
+          aria-label="Close notification"
+          (click)="closeNotification()"
+        >
+          ✕
+        </button>
+      </div>
+    }
+
+    <!-- FORM CARD -->
+    <div class="overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-lg">
+      <!-- CARD HEADER -->
+      <div
+        class="flex items-center justify-between border-b border-base-300 bg-base-200/30 px-5 py-3"
+      >
+        <div>
+          <h2 class="text-sm font-bold">Process Configuration</h2>
+          <p class="text-[11px] text-base-content/50">Enter the execution parameters below.</p>
+        </div>
+
+        <div class="rounded-lg bg-primary/10 p-2 text-primary">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-5 w-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M12 3v3m0 12v3M3 12h3m12 0h3M5.64 5.64l2.12 2.12m8.48 8.48 2.12 2.12m0-12.72-2.12 2.12m-8.48 8.48-2.12 2.12"
+            />
+          </svg>
+        </div>
+      </div>
+
+      <!-- FORM -->
+      <form
+        class="flex flex-col gap-4 p-5"
+        [formGroup]="createProcessForm"
+        (ngSubmit)="createProcess()"
+        novalidate
+      >
+        <!-- PRIORITY -->
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <label for="priority" class="text-xs font-bold">Priority</label>
+            <span class="badge badge-primary badge-outline badge-sm">Required</span>
+          </div>
+
+          <div class="relative">
+            <div
+              class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-base-content/40"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="1.8"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7"
+                />
+              </svg>
+            </div>
+
+            <input
+              id="priority"
+              type="number"
+              min="1"
+              max="10"
+              step="1"
+              formControlName="priority"
+              placeholder="Enter priority level"
+              class="input input-bordered input-sm h-11 w-full pl-10"
+              [class.input-error]="
+                createProcessForm.controls.priority.invalid &&
+                createProcessForm.controls.priority.touched
+              "
+            />
+          </div>
+
+          <div class="flex items-center justify-between">
+            <p class="text-[10px] text-base-content/50">
+              Determines the process execution priority.
+            </p>
+            <span class="text-[10px] font-semibold text-primary">1 – 10</span>
+          </div>
+
+          @if (
+            createProcessForm.controls.priority.touched &&
+            createProcessForm.controls.priority.invalid
+          ) {
+            <p class="text-[11px] text-error">
+              @if (createProcessForm.controls.priority.hasError('required')) {
+                Priority is required.
+              } @else if (createProcessForm.controls.priority.hasError('min')) {
+                Minimum priority is 1.
+              } @else if (createProcessForm.controls.priority.hasError('max')) {
+                Maximum priority is 10.
+              } @else if (createProcessForm.controls.priority.hasError('pattern')) {
+                Priority must be a whole number.
+              }
+            </p>
+          }
+        </div>
+
+        <!-- BURST TIME -->
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <label for="burstTime" class="text-xs font-bold">Burst Time</label>
+            <span class="badge badge-primary badge-outline badge-sm">Required</span>
+          </div>
+
+          <div class="relative">
+            <div
+              class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-base-content/40"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="1.8"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
+              </svg>
+            </div>
+
+            <input
+              id="burstTime"
+              type="number"
+              min="1"
+              max="20"
+              step="1"
+              formControlName="burstTime"
+              placeholder="Enter execution time"
+              class="input input-bordered input-sm h-11 w-full pl-10"
+              [class.input-error]="
+                createProcessForm.controls.burstTime.invalid &&
+                createProcessForm.controls.burstTime.touched
+              "
+            />
+          </div>
+
+          <div class="flex items-center justify-between">
+            <p class="text-[10px] text-base-content/50">Estimated CPU execution time.</p>
+            <span class="text-[10px] font-semibold text-primary">1 – 20</span>
+          </div>
+
+          @if (
+            createProcessForm.controls.burstTime.touched &&
+            createProcessForm.controls.burstTime.invalid
+          ) {
+            <p class="text-[11px] text-error">
+              @if (createProcessForm.controls.burstTime.hasError('required')) {
+                Burst time is required.
+              } @else if (createProcessForm.controls.burstTime.hasError('min')) {
+                Minimum burst time is 1.
+              } @else if (createProcessForm.controls.burstTime.hasError('max')) {
+                Maximum burst time is 20.
+              } @else if (createProcessForm.controls.burstTime.hasError('pattern')) {
+                Burst time must be a whole number.
+              }
+            </p>
+          }
+        </div>
+
+        <!-- INFORMATION -->
+        <div class="flex items-start gap-2 rounded-xl border border-info/20 bg-info/5 p-3">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="mt-0.5 h-4 w-4 shrink-0 text-info"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path stroke-linecap="round" d="M12 11v5m0-8h.01" />
+          </svg>
+
+          <div>
+            <p class="text-xs font-semibold">Configuration information</p>
+            <p class="mt-0.5 text-[10px] leading-relaxed text-base-content/60">
+              The process will be registered with the parameters provided. Its initial state is
+              assigned automatically.
+            </p>
+          </div>
+        </div>
+
+        <!-- SUBMIT -->
+        <button
+          type="submit"
+          class="btn btn-primary min-h-11 h-11 w-full rounded-xl text-sm font-bold"
+          [disabled]="isSubmitting()"
+        >
+          @if (isSubmitting()) {
+            <span class="loading loading-spinner loading-xs"></span>
+            Creating process...
+          } @else {
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-4 w-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14" />
+            </svg>
+            Create Process
+          }
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

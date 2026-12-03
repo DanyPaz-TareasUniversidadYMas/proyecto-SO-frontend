@@ -1,0 +1,58 @@
+<div
+  class="flex flex-col gap-4 border-b border-base-300/70 p-5 sm:flex-row sm:items-center sm:justify-between"
+>
+  <div>
+    <h2 class="text-lg font-bold">Process List</h2>
+    <p class="mt-1 text-sm text-base-content/50">
+      Overview of all processes and their current status.
+    </p>
+  </div>
+
+  <div class="flex flex-col gap-2 sm:flex-row">
+    <!-- SEARCH BY PID -->
+    <label class="input input-bordered flex h-10 items-center gap-2 rounded-xl bg-base-200/40">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="h-4 w-4 text-base-content/40"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <circle cx="11" cy="11" r="7" />
+        <path stroke-linecap="round" d="m20 20-4-4" />
+      </svg>
+
+      <input
+        type="number"
+        class="grow text-sm"
+        placeholder="Search by PID..."
+        [value]="pid()"
+        (input)="pid.set($any($event.target).value)"
+        (keydown.enter)="search()"
+      />
+
+      <button
+        type="button"
+        class="btn btn-ghost btn-xs"
+        [disabled]="!pid().trim()"
+        (click)="search()"
+      >
+        Search
+      </button>
+    </label>
+
+    <!-- FILTER BY STATE -->
+    <select
+      class="select select-bordered h-10 min-h-10 rounded-xl bg-base-200/40 text-sm"
+      [value]="selectedState()"
+      (change)="onStateChange($event)"
+    >
+      <option value="ALL">All states</option>
+
+      @for (state of processStates; track state) {
+        <option [value]="state">{{ state }}</option>
+      }
+    </select>
+  </div>
+</div>
