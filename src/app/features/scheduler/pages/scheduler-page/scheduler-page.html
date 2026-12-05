@@ -1,0 +1,447 @@
+
+<div class="space-y-6">
+
+  <!-- ENCABEZADO -->
+  <div>
+    <h1 class="text-3xl font-bold">CPU Scheduler</h1>
+    <p class="mt-2 text-base-content/60">
+      Simulación de planificación de procesos mediante
+      FCFS y Round Robin.
+    </p>
+  </div>
+
+ 
+<!-- CONFIGURACIÓN -->
+<div class="card border border-base-300 bg-base-100 shadow-sm">
+  <div class="card-body">
+    <h2 class="card-title">Configuración del planificador</h2>
+
+    <div class="grid gap-4 md:grid-cols-2">
+
+      <!-- ALGORITMO -->
+      <fieldset class="fieldset">
+        <legend class="fieldset-legend">Algoritmo</legend>
+
+        <select
+          class="select w-full"
+          [(ngModel)]="algoritmo"
+        >
+          <option value="FCFS">FCFS</option>
+          <option value="RR">Round Robin</option>
+        </select>
+      </fieldset>
+
+      <!-- QUANTUM -->
+      <fieldset class="fieldset" *ngIf="algoritmo === 'RR'">
+        <legend class="fieldset-legend">Quantum</legend>
+
+        <input
+          type="number"
+          class="input w-full"
+          [(ngModel)]="quantum"
+          min="1"
+          step="1"
+        />
+      </fieldset>
+
+    </div>
+
+    <div class="card-actions mt-4 justify-end">
+      <button
+        class="btn btn-primary"
+        (click)="ejecutarPlanificacion()"
+        [disabled]="ejecutando || cargando || procesos.length === 0"
+      >
+        {{ ejecutando ? 'Ejecutando...' : 'Ejecutar planificación' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- RESULTADOS -->
+<div class="grid gap-4 md:grid-cols-3">
+
+  <!-- PROCESOS -->
+  <div class="stat rounded-xl border border-base-300 bg-base-100">
+    <div class="stat-title">Procesos</div>
+    <div class="stat-value text-primary">
+      {{ procesos.length }}
+    </div>
+    <div class="stat-desc">Procesos disponibles</div>
+  </div>
+
+  <!-- ESPERA PROMEDIO -->
+  <div class="stat rounded-xl border border-base-300 bg-base-100">
+    <div class="stat-title">Espera promedio</div>
+    <div class="stat-value text-primary">
+      {{ resultado ? (resultado.promedioEspera | number:'1.2-2') : '—' }}
+    </div>
+    <div class="stat-desc">Unidades de tiempo</div>
+  </div>
+
+  <!-- RETORNO PROMEDIO -->
+  <div class="stat rounded-xl border border-base-300 bg-base-100">
+    <div class="stat-title">Retorno promedio</div>
+    <div class="stat-value text-primary">
+      {{ resultado ? (resultado.promedioRetorno | number:'1.2-2') : '—' }}
+    </div>
+    <div class="stat-desc">Unidades de tiempo</div>
+  </div>
+
+</div>
+
+<!-- PROCESOS REGISTRADOS -->
+<div class="card border border-base-300 bg-base-100 shadow-sm">
+  <div class="card-body">
+    <h2 class="card-title">Procesos registrados</h2>
+
+    <p *ngIf="cargando" class="text-base-content/60">
+      Cargando procesos...
+    </p>
+
+    <div *ngIf="error" class="alert alert-error">
+      {{ error }}
+    </div>
+
+    <div class="overflow-x-auto" *ngIf="!cargando && !error">
+      <table class="table table-zebra">
+        <thead>
+          <tr>
+            <th>PID</th>
+            <th>Prioridad</th>
+            <th>Ráfaga</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let proceso of procesos">
+            <td>{{ proceso.pid }}</td>
+            <td>{{ proceso.priority }}</td>
+            <td>{{ proceso.burstTime }}</td>
+            <td>{{ proceso.state }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p
+        *ngIf="procesos.length === 0"
+        class="py-4 text-center text-base-content/60"
+      >
+        No hay procesos registrados.
+      </p>
+    </div>
+  </div>
+</div>
+
+
+<!-- RESULTADOS POR PROCESO -->
+<div
+  *ngIf="resultado"
+  class="card border border-base-300 bg-base-100 shadow-sm"
+>
+  <div class="card-body">
+
+    <h2 class="card-title">Resultados por proceso</h2>
+
+    <p class="text-sm text-base-content/60">
+      Tiempos calculados mediante {{ resultado.algoritmo }}.
+    </p>
+
+    <div class="overflow-x-auto">
+      <table class="table table-zebra">
+        <thead>
+          <tr>
+            <th>Proceso</th>
+            <th>Espera</th>
+            <th>Retorno</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let proceso of resultado.resultados">
+            <td class="font-semibold">
+              P{{ proceso.pid }}
+            </td>
+
+            <td>{{ proceso.espera }}</td>
+            <td>{{ proceso.retorno }}</td>
+          </tr>
+        </tbody>
+
+      </table>
+    </div>
+
+  </div>
+</div>
+
+  
+<!-- DIAGRAMA DE GANTT -->
+<div class="card border border-base-300 bg-base-100 shadow-sm">
+  <div class="card-body gap-5">
+
+    <div>
+      <h2 class="card-title">Diagrama de Gantt</h2>
+      <p class="text-sm text-base-content/60">
+        Distribución del tiempo de CPU entre los procesos.
+      </p>
+    </div>
+
+    <div
+      *ngIf="!resultado"
+      class="rounded-xl border border-dashed border-base-300 p-8 text-center"
+    >
+      <p class="text-base-content/50">
+        Ejecutá una planificación para visualizar el diagrama.
+      </p>
+    </div>
+
+    <div *ngIf="resultado && segmentosGantt.length > 0" class="space-y-4">
+
+      <div class="flex items-center justify-between">
+        <span class="badge badge-primary">
+          {{ resultado.algoritmo }}
+        </span>
+        <span class="text-sm text-base-content/60">
+          Tiempo total: {{ tiempoTotal }} unidades
+        </span>
+      </div>
+
+
+<!-- SIMULACIÓN DE CPU -->
+<div class="rounded-xl border border-base-300 bg-base-200/40 p-5 space-y-4">
+
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h3 class="font-semibold">Simulación de CPU</h3>
+      <p class="text-sm text-base-content/60">
+        Observá cómo se ejecutan los procesos.
+      </p>
+    </div>
+
+    <span class="badge badge-outline">
+      Tiempo: {{ tiempoSimulado }} / {{ tiempoTotal }}
+    </span>
+  </div>
+
+  <!-- PROCESO ACTUAL -->
+  <div class="flex items-center gap-3">
+    <div
+      class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="25"
+        height="25"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect x="5" y="5" width="14" height="14" rx="2" />
+        <path d="M9 9h6v6H9z" />
+      </svg>
+    </div>
+
+    <div>
+      <p class="text-xs text-base-content/60">Estado de la CPU</p>
+
+      <p class="text-lg font-bold">
+        {{
+          tiempoSimulado >= tiempoTotal
+            ? 'Simulación finalizada'
+            : procesoActual !== null
+              ? 'Ejecutando P' + procesoActual
+              : 'CPU inactiva'
+        }}
+      </p>
+    </div>
+  </div>
+
+
+<!-- COLA DE PROCESOS -->
+<div class="grid gap-4 md:grid-cols-2">
+
+  <!-- CPU ACTIVA -->
+  <div class="rounded-xl border border-success/30 bg-success/10 p-4">
+    <p class="text-xs font-semibold uppercase text-base-content/60">
+      Proceso en ejecución
+    </p>
+
+    <div class="mt-3 flex items-center gap-3">
+      <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-success/20">
+        <span class="text-xl font-bold text-success">
+          {{ procesoActual !== null ? 'P' + procesoActual : '—' }}
+        </span>
+      </div>
+
+      <div>
+        <p class="font-semibold">
+          {{ procesoActual !== null ? 'CPU ocupada' : 'CPU disponible' }}
+        </p>
+        <p class="text-xs text-base-content/60">
+          Tiempo actual: {{ tiempoSimulado }}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- COLA DE ESPERA -->
+  <div class="rounded-xl border border-base-300 bg-base-100 p-4">
+    <p class="text-xs font-semibold uppercase text-base-content/60">
+      Procesos con ejecución pendiente
+    </p>
+
+    <div class="mt-3 flex flex-wrap gap-2">
+
+      <div
+        *ngFor="let pid of colaProcesos"
+        class="flex h-12 min-w-12 items-center justify-center rounded-lg border border-base-300 bg-base-200 px-3 font-bold"
+      >
+        P{{ pid }}
+      </div>
+
+      <p
+        *ngIf="colaProcesos.length === 0"
+        class="text-sm text-base-content/50"
+      >
+        No hay otros procesos con ejecución pendiente.
+      </p>
+
+    </div>
+  </div>
+
+</div>
+
+
+  <!-- PROGRESO -->
+  <progress
+    class="progress progress-primary w-full"
+    [value]="tiempoSimulado"
+    [max]="tiempoTotal"
+  ></progress>
+
+  <!-- CONTROLES -->
+  <div class="flex flex-wrap gap-3">
+
+    <button
+      class="btn btn-primary"
+      (click)="iniciarSimulacion()"
+      [disabled]="simulando"
+    >
+      ▶ Iniciar
+    </button>
+
+    <button
+      class="btn btn-outline"
+      (click)="pausarSimulacion()"
+      [disabled]="!simulando"
+    >
+      ⏸ Pausar
+    </button>
+
+    <button
+      class="btn btn-ghost"
+      (click)="reiniciarSimulacion()"
+    >
+      ↻ Reiniciar
+    </button>
+
+  </div>
+</div>
+      
+        <!-- BARRA DE EJECUCIÓN -->
+        <div class="overflow-x-auto">
+        <div class="flex min-w-[500px] overflow-hidden rounded-lg bg-base-200">
+
+            <div
+            *ngFor="let segmento of segmentosGantt"
+            class="relative h-20 overflow-hidden border-r border-base-300 last:border-r-0"
+            [style.width.%]="anchoSegmento(segmento.inicio, segmento.fin)"
+            [title]="'P' + segmento.pid + ': ' + segmento.inicio + ' - ' + segmento.fin"
+            >
+
+            <!-- COLOR QUE AVANZA CON LA SIMULACIÓN -->
+            <div
+                class="absolute inset-y-0 left-0 transition-all duration-500 ease-linear"
+                [style.width.%]="progresoSegmento(segmento.inicio, segmento.fin)"
+                [style.backgroundColor]="colorProceso(segmento.pid)"
+            ></div>
+
+            <!-- INFORMACIÓN DEL PROCESO -->
+            <div
+                class="relative z-10 flex h-full flex-col items-center justify-center"
+                [class.text-white]="progresoSegmento(segmento.inicio, segmento.fin) >= 50"
+            >
+                <span class="text-sm font-bold">
+                P{{ segmento.pid }}
+                </span>
+
+                <span class="text-xs">
+                {{ segmento.fin - segmento.inicio }} u.
+                </span>
+            </div>
+
+            </div>
+
+        </div>
+        </div>
+      
+<!-- ESCALA TEMPORAL DEL GANTT -->
+<div
+  *ngIf="segmentosGantt.length > 0"
+  class="overflow-x-auto"
+>
+  <div class="relative h-8 min-w-[500px]">
+
+    <!-- INICIO DE LA SIMULACIÓN -->
+    <span
+      class="absolute left-0 top-1 text-xs text-base-content/60"
+    >
+      0
+    </span>
+
+    <!-- FINAL DE CADA SEGMENTO -->
+    <span
+      *ngFor="let segmento of segmentosGantt"
+      class="absolute top-1 -translate-x-1/2 text-xs text-base-content/60"
+      [style.left.%]="(segmento.fin / tiempoTotal) * 100"
+    >
+      {{ segmento.fin }}
+    </span>
+
+  </div>
+</div>
+
+      <!-- DETALLE DE SEGMENTOS -->
+      <div class="overflow-x-auto">
+        <table class="table table-sm table-zebra">
+          <thead>
+            <tr>
+              <th>Proceso</th>
+              <th>Inicio</th>
+              <th>Fin</th>
+              <th>Duración</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let segmento of segmentosGantt">
+              <td>P{{ segmento.pid }}</td>
+              <td>{{ segmento.inicio }}</td>
+              <td>{{ segmento.fin }}</td>
+              <td>{{ segmento.fin - segmento.inicio }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+
+</div>

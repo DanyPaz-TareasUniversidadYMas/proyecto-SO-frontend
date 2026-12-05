@@ -43,4 +43,8 @@ export class NavigationService {
     return this.router.navigate(['/system-process/all']);
   }
 
+  goToScheduler() {
+    return this.router.navigate(['/scheduler']);
+  }
+
 }
