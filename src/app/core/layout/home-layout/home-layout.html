@@ -95,6 +95,33 @@
 
             <span>System Processes</span>
           </button>
+
+          <!-- CPU SCHEDULER -->
+          <button
+            class="flex w-full cursor-pointer items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-base-content/70 transition-all hover:bg-base-200"
+            (click)="navigationService.goToScheduler()"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="shrink-0"
+            >
+              <rect x="2" y="7" width="20" height="10" rx="2" />
+              <path d="M7 7V4M12 7V4M17 7V4" />
+              <path d="M7 17v3M12 17v3M17 17v3" />
+              <path d="M7 12h10" />
+            </svg>
+
+            <span>CPU Scheduler</span>
+          </button>
+
         </nav>
       </div>
 

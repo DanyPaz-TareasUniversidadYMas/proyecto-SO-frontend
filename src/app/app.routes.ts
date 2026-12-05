@@ -22,11 +22,23 @@ export const routes: Routes = [
             .then(m => m.SimulatedProcessesRoutes),
       },
       {
+        path: 'scheduler',
+        loadChildren: () =>
+          import('./features/scheduler/scheduler.routes')
+            .then(m => m.SchedulerRoutes),
+      },
+      {
         path: '',
         redirectTo: 'simulated-process',
         pathMatch: 'full',
       },
     ],
+  },
+  {
+    path: 'auth',
+    loadChildren: () =>
+      import('./features/auth/auth.routes')
+        .then(m => m.AuthRoutes),
   },
   {
     path: '**',
