@@ -47,4 +47,7 @@ export class NavigationService {
     return this.router.navigate(['/scheduler']);
   }
 
+  goToAlerts() {
+    return this.router.navigate(['/alerts']);
+  }
 }
