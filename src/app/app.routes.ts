@@ -28,6 +28,13 @@ export const routes: Routes = [
             .then(m => m.SchedulerRoutes),
       },
       {
+        path: 'alerts',
+        loadChildren: () =>
+          import('./features/alerts/alerts.routes')
+            .then(m => m.AlertsRoutes),
+      },
+
+      {
         path: '',
         redirectTo: 'simulated-process',
         pathMatch: 'full',

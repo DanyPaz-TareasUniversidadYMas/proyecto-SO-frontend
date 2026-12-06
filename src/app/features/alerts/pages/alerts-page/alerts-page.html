@@ -1,0 +1,128 @@
+
+<div class="p-6 space-y-6">
+
+  <!-- Encabezado -->
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-bold">
+        Alertas del Sistema
+      </h1>
+      <p class="text-base-content/60 mt-2">
+        Monitoreo de anomalías en SentinelOS
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="btn btn-primary"
+      [disabled]="cargando"
+      (click)="cargarAlertas()">
+      {{ cargando ? 'Actualizando...' : 'Actualizar alertas' }}
+    </button>
+  </div>
+
+  <!-- Resumen -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+    <div class="stat bg-base-200 rounded-xl">
+      <div class="stat-title">Alertas activas</div>
+      <div class="stat-value">{{ totalAlertas }}</div>
+      <div class="stat-desc">Anomalías detectadas</div>
+    </div>
+
+    <div class="stat bg-base-200 rounded-xl">
+      <div class="stat-title">Advertencias</div>
+      <div class="stat-value text-warning">
+        {{ totalAdvertencias }}
+      </div>
+      <div class="stat-desc">Severidad WARNING</div>
+    </div>
+
+    <div class="stat bg-base-200 rounded-xl">
+      <div class="stat-title">Alertas críticas</div>
+      <div class="stat-value text-error">
+        {{ totalCriticas }}
+      </div>
+      <div class="stat-desc">Severidad CRITICAL</div>
+    </div>
+
+  </div>
+
+  <!-- Error de conexión -->
+  <div *ngIf="error" role="alert" class="alert alert-error">
+    <span>{{ error }}</span>
+  </div>
+
+  <!-- Estado sin alertas -->
+  <div
+    *ngIf="!cargando && !error && alertas.length === 0"
+    class="bg-base-200 rounded-xl p-10 text-center">
+
+    <div class="text-5xl mb-4">✅</div>
+
+    <h2 class="text-xl font-semibold">
+      Sin alertas activas
+    </h2>
+
+    <p class="text-base-content/60 mt-2">
+      No se detectaron anomalías en este momento.
+    </p>
+  </div>
+
+  <!-- Lista de alertas -->
+  <div
+    *ngIf="alertas.length > 0"
+    class="bg-base-200 rounded-xl p-5 space-y-4">
+
+    <h2 class="text-xl font-semibold">
+      Alertas detectadas
+    </h2>
+
+    <div
+      *ngFor="let alerta of alertas"
+      class="rounded-lg border border-base-300 bg-base-100 p-4">
+
+      <div class="flex flex-wrap items-center gap-3 mb-3">
+
+        <span
+          class="badge"
+          [ngClass]="{
+            'badge-warning': alerta.severidad === 'WARNING',
+            'badge-error': alerta.severidad === 'CRITICAL',
+            'badge-info': alerta.severidad === 'INFO'
+          }">
+          {{ alerta.severidad }}
+        </span>
+
+        <span class="font-semibold">
+          {{ alerta.tipo.replaceAll('_', ' ') }}
+        </span>
+      </div>
+
+      <p>{{ alerta.mensaje }}</p>
+
+      <div class="text-sm text-base-content/60 mt-3 space-y-1">
+        <p *ngIf="alerta.pid !== undefined">
+          Proceso: PID {{ alerta.pid }}
+        </p>
+
+        <p *ngIf="alerta.tiempoBloqueado !== undefined">
+          Tiempo bloqueado: {{ alerta.tiempoBloqueado }} segundos
+        </p>
+
+        <p>
+          Detectada: {{ alerta.detectadoEn | date:'medium' }}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Última actualización -->
+  <p
+    *ngIf="ultimaActualizacion"
+    class="text-sm text-base-content/50 text-right">
+    Última actualización:
+    {{ ultimaActualizacion | date:'medium' }}
+  </p>
+
+</div>
