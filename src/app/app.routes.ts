@@ -28,6 +28,18 @@ export const routes: Routes = [
             .then(m => m.SchedulerRoutes),
       },
       {
+        path: 'memory',
+        loadChildren: () =>
+          import('./features/memory/memory.routes')
+            .then(m => m.MemoryRoutes),
+      },
+      {
+        path: 'file-system',
+        loadChildren: () =>
+          import('./features/file-system/file-system.routes')
+            .then(m => m.FileSystemRoutes),
+      },
+      {
         path: 'alerts',
         loadChildren: () =>
           import('./features/alerts/alerts.routes')

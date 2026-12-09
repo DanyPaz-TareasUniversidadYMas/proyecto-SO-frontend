@@ -50,4 +50,12 @@ export class NavigationService {
   goToAlerts() {
     return this.router.navigate(['/alerts']);
   }
+
+  goToMemory() {
+    return this.router.navigate(['/memory']);
+  }
+
+  goToFileSystem() {
+    return this.router.navigate(['/file-system']);
+  }
 }

@@ -1,0 +1,134 @@
+<section class="space-y-6">
+  <header class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="text-sm font-semibold uppercase tracking-widest text-primary">Almacenamiento</p>
+      <h1 class="mt-1 text-3xl font-bold">Sistema de archivos FAT</h1>
+      <p class="mt-2 text-base-content/60">
+        Sigue los enlaces entre bloques y revisa la integridad de cada archivo.
+      </p>
+    </div>
+    <button class="btn btn-primary" type="button" [disabled]="cargando" (click)="cargarArchivos()">
+      {{ cargando ? 'Cargando...' : 'Actualizar' }}
+    </button>
+  </header>
+
+  <div *ngIf="error" role="alert" class="alert alert-error">
+    <span>{{ error }}</span>
+  </div>
+
+  <div *ngIf="cargando && !estado" class="flex justify-center rounded-xl bg-base-100 p-12">
+    <span class="loading loading-spinner loading-lg text-primary"></span>
+  </div>
+
+  <ng-container *ngIf="estado as sistema">
+    <div class="grid gap-4 sm:grid-cols-3">
+      <article class="stat rounded-xl border border-base-300 bg-base-100 shadow-sm">
+        <div class="stat-title">Bloques totales</div>
+        <div class="stat-value text-primary">{{ sistema.bloques_totales }}</div>
+        <div class="stat-desc">Capacidad simulada</div>
+      </article>
+      <article class="stat rounded-xl border border-base-300 bg-base-100 shadow-sm">
+        <div class="stat-title">Ocupados</div>
+        <div class="stat-value">{{ sistema.ocupados }}</div>
+        <div class="stat-desc">Asignados en la tabla FAT</div>
+      </article>
+      <article class="stat rounded-xl border border-base-300 bg-base-100 shadow-sm">
+        <div class="stat-title">Libres</div>
+        <div class="stat-value text-success">{{ sistema.libres }}</div>
+        <div class="stat-desc">Disponibles para asignar</div>
+      </article>
+    </div>
+
+    <article class="card border border-base-300 bg-base-100 shadow-sm">
+      <div class="card-body gap-5">
+        <div>
+          <h2 class="card-title">Cadenas de archivos</h2>
+          <p class="text-sm text-base-content/60">
+            Cada número apunta al siguiente bloque; el último termina en EOF.
+          </p>
+        </div>
+
+        <div class="grid gap-4 xl:grid-cols-2">
+          <article
+            *ngFor="let archivo of sistema.archivos"
+            class="rounded-xl border border-base-300 bg-base-200/30 p-4"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-semibold">{{ archivo.nombre }}</h3>
+              <span
+                class="badge"
+                [class.badge-success]="archivo.estado === 'ok'"
+                [class.badge-warning]="archivo.estado === 'bucle'"
+                [class.badge-error]="archivo.estado === 'rota'"
+              >
+                {{ etiquetaEstado(archivo.estado) }}
+              </span>
+            </div>
+
+            <p class="mt-1 text-sm text-base-content/60">Bloque inicial: {{ archivo.inicio }}</p>
+
+            <div class="mt-4 flex flex-wrap items-center gap-2" aria-label="Cadena de bloques">
+              <ng-container *ngFor="let bloque of archivo.cadena; let ultimo = last">
+                <span class="badge badge-lg" [class.badge-error]="archivo.estado !== 'ok'">
+                  {{ bloque }}
+                </span>
+                <span *ngIf="!ultimo" aria-hidden="true" class="text-base-content/50">→</span>
+              </ng-container>
+              <span *ngIf="archivo.estado === 'ok'" class="text-sm font-medium text-success">
+                → EOF
+              </span>
+              <span *ngIf="archivo.estado === 'bucle'" class="text-sm font-medium text-error">
+                ↩ vuelve al bloque repetido
+              </span>
+              <span *ngIf="archivo.estado === 'rota'" class="text-sm font-medium text-error">
+                → bloque libre / cadena rota
+              </span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </article>
+
+    <article class="card border border-base-300 bg-base-100 shadow-sm">
+      <div class="card-body gap-5">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 class="card-title">Tabla FAT</h2>
+            <p class="text-sm text-base-content/60">
+              null = libre, -1 = fin de archivo, otro número = siguiente bloque.
+            </p>
+          </div>
+          <div class="flex gap-3 text-xs">
+            <span class="inline-flex items-center gap-1">
+              <span class="h-3 w-3 rounded-sm bg-primary"></span> Ocupado
+            </span>
+            <span class="inline-flex items-center gap-1">
+              <span class="h-3 w-3 rounded-sm bg-base-300"></span> Libre
+            </span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-8">
+          <div
+            *ngFor="let entrada of sistema.fat"
+            class="rounded-lg border p-2 text-center"
+            [class.border-primary/40]="entrada.estado === 'ocupado'"
+            [class.bg-primary/10]="entrada.estado === 'ocupado'"
+            [class.border-base-300]="entrada.estado === 'libre'"
+            [class.bg-base-200/50]="entrada.estado === 'libre'"
+            [title]="'Bloque ' + entrada.bloque"
+          >
+            <div class="text-xs text-base-content/60">Bloque {{ entrada.bloque }}</div>
+            <div class="mt-1 font-bold">
+              <ng-container *ngIf="entrada.siguiente === null">Libre</ng-container>
+              <ng-container *ngIf="entrada.siguiente === -1">EOF</ng-container>
+              <ng-container *ngIf="entrada.siguiente !== null && entrada.siguiente !== -1">
+                → {{ entrada.siguiente }}
+              </ng-container>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </ng-container>
+</section>
